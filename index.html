@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manvith - Study Materials</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-section, .materials-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #eef1ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e0e7ff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .file-preview {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .file-preview.active {
+            display: block;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .materials-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .material-item {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .material-item:hover {
+            transform: translateX(5px);
+        }
+
+        .material-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .material-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .material-subject {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .material-description {
+            color: #666;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .material-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .material-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+            width: auto;
+            background: #667eea;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-section select {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Manvith</h1>
+            <p class="tagline">Your Study Materials Hub</p>
+        </header>
+
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>📤 Upload Material</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p><strong>Click to browse</strong> or drag and drop files here</p>
+                    <p style="color: #999; font-size: 0.9em; margin-top: 10px;">PDF, DOC, PPT, Images supported</p>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.txt">
+                
+                <div class="file-preview" id="filePreview">
+                    <div class="file-info">
+                        <span>📄</span>
+                        <div>
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="materialTitle">Title *</label>
+                        <input type="text" id="materialTitle" required placeholder="e.g., Chapter 5 - Thermodynamics">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialSubject">Subject *</label>
+                        <select id="materialSubject" required>
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="English">English</option>
+                            <option value="History">History</option>
+                            <option value="Geography">Geography</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialDescription">Description</label>
+                        <textarea id="materialDescription" placeholder="Brief description of the material..."></textarea>
+                    </div>
+
+                    <button type="submit">Upload Material</button>
+                </form>
+            </div>
+
+            <div class="materials-section">
+                <h2>📖 Study Materials</h2>
+                
+                <div class="filter-section">
+                    <select id="filterSubject">
+                        <option value="">All Subjects</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="English">English</option>
+                        <option value="History">History</option>
+                        <option value="Geography">Geography</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="materials-list" id="materialsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No materials uploaded yet</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Start by uploading your first study material!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store materials in localStorage
+        let materials = JSON.parse(localStorage.getItem('studyMaterials')) || [];
+        let currentFile = null;
+
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const uploadForm = document.getElementById('uploadForm');
+        const materialsList = document.getElementById('materialsList');
+        const filterSubject = document.getElementById('filterSubject');
+
+        // Upload area click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Handle file selection
+        function handleFile(file) {
+            currentFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            filePreview.classList.add('active');
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (!currentFile) {
+                alert('Please select a file to upload');
+                return;
+            }
+
+            const material = {
+                id: Date.now(),
+                title: document.getElementById('materialTitle').value,
+                subject: document.getElementById('materialSubject').value,
+                description: document.getElementById('materialDescription').value,
+                fileName: currentFile.name,
+                fileSize: formatFileSize(currentFile.size),
+                uploadDate: new Date().toLocaleDateString(),
+                fileType: currentFile.type || 'Unknown'
+            };
+
+            materials.unshift(material);
+            localStorage.setItem('studyMaterials', JSON.stringify(materials));
+
+            // Reset form
+            uploadForm.reset();
+            filePreview.classList.remove('active');
+            currentFile = null;
+
+            // Refresh list
+            displayMaterials();
+
+            alert('Material uploaded successfully! ✅');
+        });
+
+        // Display materials
+        function displayMaterials(filter = '') {
+            const filteredMaterials = filter 
+                ? materials.filter(m => m.subject === filter)
+                : materials;
+
+            if (filteredMaterials.length === 0) {
+                materialsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No materials found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            materialsList.innerHTML = filteredMaterials.map(material => `
+                <div class="material-item">
+                    <div class="material-header">
+                        <div class="material-title">${material.title}</div>
+                        <span class="material-subject">${material.subject}</span>
+                    </div>
+                    ${material.description ? `<div class="material-description">${material.description}</div>` : ''}
+                    <div class="material-meta">
+                        <span>📄 ${material.fileName}</span>
+                        <span>💾 ${material.fileSize}</span>
+                        <span>📅 ${material.uploadDate}</span>
+                    </div>
+                    <div class="material-actions">
+                        <button class="btn-small" onclick="downloadMaterial(${material.id})">Download</button>
+                        <button class="btn-small btn-delete" onclick="deleteMaterial(${material.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter change
+        filterSubject.addEventListener('change', (e) => {
+            displayMaterials(e.target.value);
+        });
+
+        // Download material (simulated)
+        function downloadMaterial(id) {
+            const material = materials.find(m => m.id === id);
+            alert(`Downloading: ${material.fileName}\n\nNote: In a real application, this would download the actual file.`);
+        }
+
+        // Delete material
+        function deleteMaterial(id) {
+            if (confirm('Are you sure you want to delete this material?')) {
+                materials = materials.filter(m => m.id !== id);
+                localStorage.setItem('studyMaterials', JSON.stringify(materials));
+                displayMaterials(filterSubject.value);
+            }
+        }
+
+        // Initial display
+        displayMaterials();
+    </script>
+</body>
+</html>
